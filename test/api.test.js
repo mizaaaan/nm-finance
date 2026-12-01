@@ -30,7 +30,8 @@ describe('API (real Postgres)', { skip }, () => {
       ADMIN_EMAILS: 'admin@example.com',
       MEMBER_EMAILS: 'member@example.com',
       ALLOW_ANY_SIGNED_IN_USER: undefined,
-      ENABLE_DATA_RESET: undefined
+      ENABLE_DATA_RESET: undefined,
+      RESET_EMAILS: 'admin@example.com'
     })
     sql = postgres(URL_, { ssl: false, max: 1 })
     await sql`DROP TABLE IF EXISTS transactions, cars, members CASCADE`
@@ -436,6 +437,19 @@ describe('API (real Postgres)', { skip }, () => {
     test('/api/me advertises the reset switch', async () => {
       process.env.ENABLE_DATA_RESET = 'true'
       assert.equal((await call(me, 'GET', '/api/me', { token: admin() })).data.features.reset, true)
+    })
+
+    test('an admin not in RESET_EMAILS cannot reset and is not offered the button', async () => {
+      process.env.ENABLE_DATA_RESET = 'true'
+      await makeMember('Keep me')
+      const other = tokens.roleAdmin()
+      const res = await call(reset, 'POST', '/api/reset', { token: other, body: { confirm: 'RESET' } })
+      assert.equal(res.status, 403)
+      assert.equal(res.data.code, 'RESET_NOT_ALLOWED')
+      assert.equal((await get('/api/members')).data.members.length, 1, 'nothing wiped')
+      const meRes = await call(me, 'GET', '/api/me', { token: other })
+      assert.equal(meRes.data.access, 'admin')
+      assert.equal(meRes.data.features.reset, false)
     })
   })
 

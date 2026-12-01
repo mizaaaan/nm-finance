@@ -1,6 +1,6 @@
 import { accessLevel, resolveUser } from './_shared/auth.js'
 import { json } from './_shared/http.js'
-import { resetEnabled } from './_shared/features.js'
+import { canReset } from './_shared/features.js'
 
 // GET /api/me — who the server thinks you are, and what you may do.
 // The browser uses this (instead of a copy of the admin list) to decide which
@@ -15,7 +15,7 @@ export default async (req, context) => {
     email: user.email,
     name: user.name,
     access: accessLevel(user), // 'admin' | 'member' | 'none'
-    features: { reset: resetEnabled() }
+    features: { reset: canReset(user) } // only the RESET_EMAILS admin(s) see the button
   })
 }
 

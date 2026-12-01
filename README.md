@@ -71,14 +71,16 @@ Set in Netlify → Site configuration → Environment variables. Template: [`.en
 | `MEMBER_EMAILS` | No | Comma-separated emails that may view only |
 | `ALLOW_ANY_SIGNED_IN_USER` | No | `true` = every signed-in account may *view*. Only sensible with invite-only registration |
 | `ENABLE_DATA_RESET` | No | `true` = show the "Reset company data" button (see below). Off by default |
+| `RESET_EMAILS` | No | Comma-separated admin emails allowed to reset. Other admins can't. Empty = nobody can reset |
 | `NETLIFY_DB_URL` | Provided by Netlify | Postgres connection string (`DATABASE_URL` is the fallback for local work) |
 | `DATABASE_SSL` | No | `false` only for a local Postgres without TLS. TLS is required otherwise |
 | `JWT_SECRET` | No | Identity JWT secret. If absent, tokens are validated by asking Netlify Identity (slightly slower, equally safe) |
 
 ## Wiping all data
 
-Almost never needed. It requires **all three**: `ENABLE_DATA_RESET=true`, an admin account, and the
-word `RESET` typed to confirm. Every wipe is written to the function log with the admin's email.
+Almost never needed. It requires **all four**: `ENABLE_DATA_RESET=true`, an admin account, that
+account's email listed in `RESET_EMAILS`, and the word `RESET` typed to confirm. Other admins never
+see the button. Every wipe is written to the function log with the admin's email.
 Turn the variable off again straight after.
 
 ---
@@ -98,7 +100,7 @@ server log (details are never sent to the browser).
 | `/api/transactions?type=&month=&category=&limit=&offset=` | GET | member+ | List / filter (max 500 per page) |
 | `/api/transactions`, `/api/transactions/:id` | POST · PATCH, DELETE | admin | Ledger entries |
 | `/api/init` | POST | admin | Create tables if missing (idempotent) |
-| `/api/reset` | POST | admin + `ENABLE_DATA_RESET` + `{"confirm":"RESET"}` | Delete all data |
+| `/api/reset` | POST | admin listed in `RESET_EMAILS` + `ENABLE_DATA_RESET` + `{"confirm":"RESET"}` | Delete all data |
 | `/api/ping` | GET | public | Health check (touches no data) |
 
 Validation is enforced on the server: positive amounts with at most 2 decimals, real calendar dates,

@@ -1,13 +1,14 @@
 import { authorize } from './_shared/auth.js'
 import { withDb } from './_shared/db.js'
-import { resetEnabled } from './_shared/features.js'
+import { canReset, resetEnabled } from './_shared/features.js'
 import { json, readJson } from './_shared/http.js'
 
 // POST /api/reset — permanently wipes every member, car and transaction (and
-// restarts their id counters). There is no undo, so three things must all hold:
+// restarts their id counters). There is no undo, so four things must all hold:
 //   1. the site owner switched it on (env ENABLE_DATA_RESET=true — off by default),
 //   2. the caller is an admin,
-//   3. the request body carries { "confirm": "RESET" }.
+//   3. the caller's email is listed in env RESET_EMAILS (other admins can't reset),
+//   4. the request body carries { "confirm": "RESET" }.
 // Every wipe is logged (who, when) in the Netlify function logs.
 export default async (req, context) => {
   if (req.method !== 'POST') return json({ error: 'Use POST /api/reset.' }, 405)
@@ -23,6 +24,11 @@ export default async (req, context) => {
       },
       403
     )
+  }
+
+  if (!canReset(user)) {
+    console.warn(`[reset] refused for admin not in RESET_EMAILS: ${user.email || user.id}`)
+    return json({ error: 'Only the site owner account can reset all data.', code: 'RESET_NOT_ALLOWED' }, 403)
   }
 
   const parsed = await readJson(req)

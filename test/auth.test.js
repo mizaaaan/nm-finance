@@ -1,6 +1,7 @@
 import { test, describe, beforeEach, afterEach } from 'node:test'
 import assert from 'node:assert/strict'
 import { accessLevel, authorize, verifyJwt } from '../netlify/functions/_shared/auth.js'
+import { canReset } from '../netlify/functions/_shared/features.js'
 import { JWT_SECRET, setEnv, signJwt } from './helpers.js'
 
 let restore
@@ -105,5 +106,40 @@ describe('authorize', () => {
     const token = signJwt({ email: 'admin@example.com' })
     assert.ok((await authorize(req(token), {}, 'read')).user)
     assert.ok((await authorize(req(token), {}, 'admin')).user)
+  })
+})
+
+describe('canReset (only RESET_EMAILS admins may wipe data)', () => {
+  let restoreReset
+  beforeEach(() => {
+    restoreReset = setEnv({ ENABLE_DATA_RESET: 'true', RESET_EMAILS: 'Admin@Example.com' })
+  })
+  afterEach(() => restoreReset())
+
+  const owner = { email: 'admin@example.com' }
+
+  test('allowed for a listed admin when the switch is on (case-insensitive)', () => {
+    assert.equal(canReset(owner), true)
+    assert.equal(canReset({ email: 'ADMIN@example.com' }), true)
+  })
+  test('refused for another admin who is not listed', () => {
+    assert.equal(canReset({ email: 'second@example.com' }), false)
+    assert.equal(canReset({ email: 'boss@example.com', app_metadata: { roles: ['admin'] } }), false)
+  })
+  test('refused for a listed email that is not an admin', () => {
+    process.env.RESET_EMAILS = 'member@example.com'
+    assert.equal(canReset({ email: 'member@example.com' }), false)
+  })
+  test('refused when the switch is off', () => {
+    process.env.ENABLE_DATA_RESET = ''
+    assert.equal(canReset(owner), false)
+  })
+  test('refused when RESET_EMAILS is empty', () => {
+    delete process.env.RESET_EMAILS
+    assert.equal(canReset(owner), false)
+  })
+  test('refused with no user or no email', () => {
+    assert.equal(canReset(null), false)
+    assert.equal(canReset({ app_metadata: { roles: ['admin'] } }), false)
   })
 })
