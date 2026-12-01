@@ -147,28 +147,63 @@ export default function LoginPage() {
           </p>
         </div>
 
-        {/* decorative ledger snapshot — intentionally blank, no fabricated figures */}
+        {/* decorative growth illustration — purely visual, shows no company figures
+            (this page is public, so real numbers must never appear here) */}
         <div className="liquid-glass relative max-w-sm rounded-xl p-6">
-          <p className="tabular text-[11px] uppercase tracking-[0.06em] text-white/75">
-            Company ledger
-          </p>
-          <ul className="mt-5 space-y-3">
-            {['Rent income', 'Member contributions', 'Car expenses', 'Dividends paid'].map(
-              (label) => (
-                <li key={label} className="flex items-baseline justify-between gap-4">
-                  <span className="text-sm text-white/85">{label}</span>
-                  <span className="tabular text-sm text-white/60">—</span>
-                </li>
-              )
-            )}
-            <li className="mt-4 flex items-baseline justify-between gap-4 border-t border-white/25 pt-4">
-              <span className="text-sm text-white/90">Net balance</span>
-              <span className="tabular text-xl font-semibold text-white">0.00</span>
-            </li>
+          <div className="flex items-center justify-between">
+            <p className="tabular text-[11px] uppercase tracking-[0.06em] text-white/75">Growing together</p>
+            <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2 py-0.5 text-[11px] font-medium text-white">
+              <svg aria-hidden="true" viewBox="0 0 12 12" className="h-3 w-3">
+                <path d="M2 8.5 5 5.5l2 2L10 4.5M10 4.5H7.5M10 4.5V7" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              Monthly
+            </span>
+          </div>
+
+          <svg aria-hidden="true" viewBox="0 0 320 120" className="mt-4 h-28 w-full">
+            <defs>
+              <linearGradient id="login-growth-fill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#ffffff" stopOpacity="0.35" />
+                <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
+              </linearGradient>
+            </defs>
+            {[30, 60, 90].map((y) => (
+              <line key={y} x1="0" x2="320" y1={y} y2={y} stroke="#ffffff" strokeOpacity="0.12" strokeDasharray="3 5" />
+            ))}
+            {[18, 66, 114, 162, 210, 258].map((x, i) => (
+              <rect key={x} x={x} y={100 - (14 + i * 11)} width="22" height={14 + i * 11} rx="3" fill="#ffffff" fillOpacity="0.14" />
+            ))}
+            <path
+              d="M0 100 C40 96 60 88 90 82 S150 70 180 58 S240 40 270 28 S295 16 308 12 L308 120 L0 120 Z"
+              fill="url(#login-growth-fill)"
+            />
+            <path
+              d="M0 100 C40 96 60 88 90 82 S150 70 180 58 S240 40 270 28 S295 16 308 12"
+              fill="none"
+              stroke="#ffffff"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+            />
+            <circle cx="308" cy="12" r="4.5" fill="#ffffff" />
+            <circle cx="308" cy="12" r="9" fill="#ffffff" fillOpacity="0.25" />
+          </svg>
+
+          <ul className="mt-5 space-y-3 border-t border-white/25 pt-4">
+            {[
+              ['M3 12h4l3-8 4 16 3-8h4', 'Rent income & expenses, month by month'],
+              ['M16 11a4 4 0 1 0-8 0M4 20a8 8 0 0 1 16 0', 'Each member’s investment and dividends'],
+              ['M5 17h14M7 17l1.5-5h7L17 17M8 12l1-3h6l1 3', 'Fleet status at a glance']
+            ].map(([icon, label]) => (
+              <li key={label} className="flex items-center gap-3">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/15">
+                  <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4">
+                    <path d={icon} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </span>
+                <span className="text-sm text-white/90">{label}</span>
+              </li>
+            ))}
           </ul>
-          <p className="mt-4 text-xs leading-relaxed text-white/75">
-            Your real figures appear here once you add members, cars, and entries.
-          </p>
         </div>
 
         <p className="relative tabular text-[11px] uppercase tracking-[0.06em] text-white/75">
