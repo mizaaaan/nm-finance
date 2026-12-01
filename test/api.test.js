@@ -176,17 +176,6 @@ describe('API (real Postgres)', { skip }, () => {
       assert.equal((await del(`/api/members/${m.id}`)).status, 200)
     })
 
-    test('with_entries=true deletes the member and their contributions/dividends', async () => {
-      const m = await makeMember()
-      await post('/api/transactions', { type: 'contribution', category: 'member_contribution', amount: 500, member_id: m.id })
-      const res = await del(`/api/members/${m.id}?with_entries=true`)
-      assert.equal(res.status, 200)
-      assert.equal(res.data.deletedEntries, 1)
-      assert.equal((await get('/api/members')).data.members.length, 0)
-      assert.equal((await get('/api/transactions')).data.transactions.length, 0)
-      assert.equal((await del(`/api/members/${m.id}?with_entries=true`)).status, 404)
-    })
-
     test('a member with no investment records can be deleted', async () => {
       const m = await makeMember()
       assert.equal((await del(`/api/members/${m.id}`)).status, 200)

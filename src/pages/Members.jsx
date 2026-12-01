@@ -41,36 +41,16 @@ export default function Members() {
     }
   }
 
-  // First attempt is the safe delete. If the member has contributions or
-  // dividends, the dialog switches to a second, explicit step that deletes the
-  // member together with those entries.
-  const [hasEntries, setHasEntries] = useState(false)
-  const [confirmText, setConfirmText] = useState('')
-
-  function openDelete(member) {
-    setDeleting(member)
-    setHasEntries(false)
-    setConfirmText('')
-    setListError(null)
-  }
-
   async function handleDelete() {
     setBusy(true)
     setListError(null)
     try {
-      const path = hasEntries
-        ? `/api/members/${deleting.id}?with_entries=true`
-        : `/api/members/${deleting.id}`
-      await apiRequest(path, { method: 'DELETE' })
+      await apiRequest(`/api/members/${deleting.id}`, { method: 'DELETE' })
       setDeleting(null)
       refetch()
     } catch (err) {
-      if (err.status === 409 && err.code === 'HAS_ENTRIES') {
-        setHasEntries(true)
-      } else {
-        setListError(err.message)
-        setDeleting(null)
-      }
+      setListError(err.message)
+      setDeleting(null)
     } finally {
       setBusy(false)
     }
@@ -148,7 +128,7 @@ export default function Members() {
                   <button
                     type="button"
                     aria-label={`Delete ${m.name}`}
-                    onClick={() => openDelete(m)}
+                    onClick={() => setDeleting(m)}
                     className="rounded-md p-2 text-ink/30 transition-colors hover:bg-loss/10 hover:text-loss"
                   >
                     <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -224,29 +204,11 @@ export default function Members() {
       {/* delete confirm */}
       {deleting && (
         <Modal title="Delete member" onClose={() => setDeleting(null)}>
-          {hasEntries ? (
-            <div className="space-y-3">
-              <p className="rounded-md border-l-2 border-loss bg-loss/5 px-3 py-2 text-sm text-loss">
-                <span className="font-medium">{deleting.name}</span> has contributions or dividends on
-                record.
-              </p>
-              <p className="text-sm text-ink/70">
-                You can delete the member <span className="font-semibold text-ink">and all of their
-                contributions and dividends</span>. Dashboard totals will change and this cannot be
-                undone.
-              </p>
-              <Field
-                label={`Type "${deleting.name}" to confirm`}
-                id="m-confirm"
-                value={confirmText}
-                onChange={setConfirmText}
-              />
-            </div>
-          ) : (
-            <p className="text-sm text-ink/70">
-              Delete <span className="font-medium text-ink">{deleting.name}</span>?
-            </p>
-          )}
+          <p className="text-sm text-ink/70">
+            Delete <span className="font-medium text-ink">{deleting.name}</span>? This is only allowed
+            for members with no contributions or dividends on record — those entries are their
+            investment history and are never left without an owner.
+          </p>
           <div className="mt-6 flex justify-end gap-3">
             <button
               type="button"
@@ -258,10 +220,10 @@ export default function Members() {
             <button
               type="button"
               onClick={handleDelete}
-              disabled={busy || (hasEntries && confirmText.trim() !== deleting.name.trim())}
+              disabled={busy}
               className="rounded-md bg-loss px-4 py-2.5 text-sm font-semibold text-white transition-all hover:opacity-90 disabled:opacity-60"
             >
-              {busy ? 'Deleting…' : hasEntries ? 'Delete member and entries' : 'Delete'}
+              {busy ? 'Deleting…' : 'Delete'}
             </button>
           </div>
         </Modal>

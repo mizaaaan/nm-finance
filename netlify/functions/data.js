@@ -72,7 +72,7 @@ const emailValue = (value) => {
   return email === null ? null : email.toLowerCase()
 }
 
-async function membersRoute(sql, method, id, req, body) {
+async function membersRoute(sql, method, id, body) {
   if (method === 'GET') {
     const rows = await sql`
       SELECT id, name, email, phone, role,
@@ -113,26 +113,6 @@ async function membersRoute(sql, method, id, req, body) {
     if (!row) return json({ error: 'Member not found.' }, 404)
     return json({ member: camelize(row) })
   }
-  if (method === 'DELETE' && id && new URL(req.url).searchParams.get('with_entries') === 'true') {
-    // Explicit, admin-confirmed removal of a member TOGETHER WITH their
-    // contributions and dividends. Both deletes run in one transaction, so the
-    // ledger never ends up with ownerless investment rows.
-    const deleted = await sql.begin(async (tx) => {
-      const removed = await tx`
-        DELETE FROM transactions
-        WHERE member_id = ${id} AND type = ANY(${MEMBER_TYPES})
-        RETURNING id
-      `
-      const members = await tx`DELETE FROM members WHERE id = ${id} RETURNING id`
-      if (!members.length) throw Object.assign(new Error('not found'), { notFound: true })
-      return removed.length
-    }).catch((err) => {
-      if (err.notFound) return null
-      throw err
-    })
-    if (deleted === null) return json({ error: 'Member not found.' }, 404)
-    return json({ ok: true, deletedEntries: deleted })
-  }
   if (method === 'DELETE' && id) {
     // A member's contributions and dividends ARE their investment record.
     // Deleting the member would silently detach those rows (the totals would
@@ -153,8 +133,7 @@ async function membersRoute(sql, method, id, req, body) {
     return json(
       {
         error:
-          'This member has contributions or dividends on record, so they cannot be deleted without losing the investment history. Delete or reassign those entries first.',
-        code: 'HAS_ENTRIES'
+          'This member has contributions or dividends on record, so they cannot be deleted without losing the investment history. Delete or reassign those entries first.'
       },
       409
     )
@@ -420,7 +399,7 @@ export default async (req, context) => {
   }
 
   return withDb((sql) => {
-    if (resource === 'members') return membersRoute(sql, req.method, id, req, body)
+    if (resource === 'members') return membersRoute(sql, req.method, id, body)
     if (resource === 'cars') return carsRoute(sql, req.method, id, body)
     if (resource === 'transactions') return transactionsRoute(sql, req.method, id, req, body)
     return json({ error: 'Unknown resource.' }, 404)
