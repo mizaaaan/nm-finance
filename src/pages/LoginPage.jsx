@@ -138,10 +138,10 @@ export default function LoginPage() {
               'repeating-linear-gradient(to bottom, transparent 0 47px, #F7F5F0 47px 48px)'
           }}
         />
-        <div className="relative">
+        <div className="relative mx-auto w-full max-w-lg">
           <p className="text-sm font-light tracking-[0.02em] text-white/80">Next Millionaire Co-operative</p>
           <h1 className="font-display mt-4 text-5xl font-normal leading-[1.05] tracking-[-0.04em]">Next Millionaire Finance</h1>
-          <p className="mt-5 max-w-sm text-base leading-relaxed text-white/85">
+          <p className="mt-5 max-w-md text-base leading-relaxed text-white/85">
             The monthly balance accountability ledger for the group — rent income,
             member contributions, and car expenses, all in one place.
           </p>
@@ -149,7 +149,7 @@ export default function LoginPage() {
 
         {/* decorative growth illustration — purely visual, shows no company figures
             (this page is public, so real numbers must never appear here) */}
-        <div className="liquid-glass relative max-w-sm rounded-xl p-6">
+        <div className="liquid-glass relative mx-auto w-full max-w-lg rounded-2xl p-7">
           <div className="flex items-center justify-between">
             <p className="tabular text-[11px] uppercase tracking-[0.06em] text-white/75">Growing together</p>
             <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2 py-0.5 text-[11px] font-medium text-white">
@@ -160,7 +160,7 @@ export default function LoginPage() {
             </span>
           </div>
 
-          <svg aria-hidden="true" viewBox="0 0 320 120" className="mt-4 h-28 w-full">
+          <svg aria-hidden="true" viewBox="0 0 320 120" className="mt-5 aspect-[8/3] h-auto w-full">
             <defs>
               <linearGradient id="login-growth-fill" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0%" stopColor="#ffffff" stopOpacity="0.35" />
@@ -206,7 +206,7 @@ export default function LoginPage() {
           </ul>
         </div>
 
-        <p className="relative tabular text-[11px] uppercase tracking-[0.06em] text-white/75">
+        <p className="relative mx-auto w-full max-w-lg tabular text-[11px] uppercase tracking-[0.06em] text-white/75">
           Balance · Accountability · Growth
         </p>
       </aside>
